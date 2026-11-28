@@ -100,3 +100,9 @@ test('protected rewards, loans and plate sales mutate only between prepare and c
   await c.sellPlate('plate-one');assert.equal(c.state.plates.items.length,0);assert.deepEqual(calls.slice(-2).map(x=>x.type),['plate_sale','plate_sale']);
   const daily=c.state.economy.goals.daily;daily.targets.forEach(x=>x.value=x.need);const before=c.state.money;await c.economyClaimGoal('daily');assert.equal(c.state.money,before+25000);assert.deepEqual(calls.slice(-2).map(x=>x.type),['reward','reward']);
 });
+
+test('plate sale shows progress and reports a blocked cloud save',()=>{
+  assert.match(economy,/button\.textContent='Продаём…'/);
+  assert.match(economy,/button\.textContent='Продать номер'/);
+  assert.match(economy,/Продажа не завершена\. Проверь облачное сохранение/);
+});

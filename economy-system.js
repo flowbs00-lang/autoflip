@@ -88,7 +88,19 @@
   if(typeof rawBankPay==='function')window.bankPayLoan=async function(){var credit=state.bankCredit||{},amount=Math.round(Number(state.loan||0)),source='credit:'+Math.floor(Number(credit.startedAt||0)),id='loan:repay:'+Math.floor(Number(credit.startedAt||0));return protectedAction(id,'loan_repay',amount,{sourceId:source,city:state.city},function(){rawBankPay();});};
   if(window.payLoan===rawBankPay)window.payLoan=window.bankPayLoan;
   var rawSellPlate=window.sellPlate;
-  if(typeof rawSellPlate==='function')window.sellPlate=async function(plateId){var items=state.plates&&state.plates.items||[],plate=items.find(function(x){return x&&x.id===plateId;});if(!plate||plate.tradable===false||plate.premium===true)return rawSellPlate(plateId);var amount=Math.round(Number(plate.value||0)),id='plate:sale:'+plateId,payload={sourceId:plateId,car:plate.number,city:plate.region&&plate.region.city||state.city};return protectedAction(id,'plate_sale',amount,payload,function(){rawSellPlate(plateId);});};
+  if(typeof rawSellPlate==='function')window.sellPlate=async function(plateId){
+    var items=state.plates&&state.plates.items||[],plate=items.find(function(x){return x&&x.id===plateId;});
+    if(!plate||plate.tradable===false||plate.premium===true)return rawSellPlate(plateId);
+    var button=typeof document!=='undefined'?document.querySelector('.plate-sheet .action.green'):null;
+    if(button){button.disabled=true;button.textContent='Продаём…';}
+    var amount=Math.round(Number(plate.value||0)),id='plate:sale:'+plateId,payload={sourceId:plateId,car:plate.number,city:plate.region&&plate.region.city||state.city};
+    var sold=await protectedAction(id,'plate_sale',amount,payload,function(){rawSellPlate(plateId);});
+    if(!sold&&(state.plates&&state.plates.items||[]).some(function(x){return x&&x.id===plateId;})){
+      if(button){button.disabled=false;button.textContent='Продать номер';}
+      if(typeof alert==='function')alert('Продажа не завершена. Проверь облачное сохранение и попробуй ещё раз — номер и деньги не изменены.');
+    }
+    return sold;
+  };
   function meetingAmount(m){return Math.max(0,Math.round(Number(m&&m.price||0)));}
   function acquired(before){return (state.cars||[]).find(function(c){return before.indexOf(c)<0;});}
   function applyServerCarResult(car,result){

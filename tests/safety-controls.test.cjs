@@ -25,7 +25,8 @@ test('orders, refund requests, age mark and premium transfer lock are present',(
   const store=read('functions/_lib/store.js'),client=read('store.js');
   assert.match(read('functions/api/store/refunds.js'),/refund_reason_too_short/);
   assert.match(store,/tradable: false/);assert.match(client,/x\.tradable=false;x\.value=0/);
-  assert.match(read('index.html'),/>18\+<\/div>/);assert.match(read('cloudflare/login/index.html'),/>18\+<\/div>/);
+  assert.match(read('index.html'),/>18\+<\/div>/);assert.match(read('cloudflare/index.html'),/>18\+<\/div>/);
+  assert.match(read('cloudflare/login/index.html'),/location\.replace\('\/#login'\)/);
 });
 
 test('source and deployed safety clients stay identical',()=>{

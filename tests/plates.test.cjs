@@ -91,6 +91,8 @@ test('plate theme forces all Russian registration characters to dark ink',()=>{
   const css=fs.readFileSync(path.join(__dirname,'../plates.css'),'utf8');
   assert.match(css,/\.plate-main>strong[^}]*color:#090b0d!important/);
   assert.match(css,/\.plate-region>small>em[^}]*color:#090b0d!important/);
+  assert.match(css,/\.plate-tabs\{[^}]*grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);
+  assert.match(css,/\.plate-sheet-backdrop\{position:fixed;inset:0;z-index:90/);
 });
 test('region album counts distinct codes and recalculates completed cities after sale',()=>{
   const items=['А111АА','В222ВВ'].map((number,i)=>({id:String(i),number,region:{code:'43',city:'Киров',country:'Россия'},rarity:'ordinary',value:1000}));
