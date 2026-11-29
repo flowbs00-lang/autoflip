@@ -147,6 +147,17 @@
   if (storageMethodsOnPrototype) storagePrototype.setItem = interceptedSetItem;
   else localStorage.setItem = interceptedSetItem;
 
+  // A player can have the game open in several tabs. localStorage is shared,
+  // but every tab keeps its own in-memory `state`. Propagate the authoritative
+  // save metadata to those live objects so an idle background tab cannot put
+  // an older sequence back into storage and restart the upload loop.
+  window.addEventListener('storage', function (event) {
+    if (event.storageArea !== localStorage || event.key !== SAVE_KEY || !event.newValue) return;
+    var incoming = safeJson(event.newValue);
+    if (!incoming || !incoming._saveMeta || typeof state === 'undefined' || !state || typeof state !== 'object') return;
+    state._saveMeta = incoming._saveMeta;
+  });
+
   function bytesToBase64(bytes) {
     var binary = '';
     for (var offset = 0; offset < bytes.length; offset += 0x8000) binary += String.fromCharCode.apply(null, bytes.subarray(offset, offset + 0x8000));
