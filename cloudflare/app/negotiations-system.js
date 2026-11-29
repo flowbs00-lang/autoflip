@@ -46,6 +46,13 @@
     var now=total(),base=roundHour(Math.max(now+1,earliest||0)),day=Math.floor(base/1440),candidates=[base,base+120,day*1440+18*60,(day+1)*1440+10*60,(day+1)*1440+14*60,(day+1)*1440+19*60];
     return candidates.filter(function(v,i,a){return v>=base&&a.indexOf(v)===i;}).slice(0,5);
   }
+  function slotLabel(t,index){
+    if(index===0)return 'Ближайшее';
+    if(index===1)return 'Через 2 часа';
+    var hour=Math.floor((((Number(t)||0)%1440)+1440)%1440/60);
+    return hour<5?'Ночью':hour<12?'Утром':hour<17?'Днём':hour<23?'Вечером':'Ночью';
+  }
+  function purchaseStage(step){return typeof purchaseFlowHtml==='function'?purchaseFlowHtml(step):'';}
   function fastestTravel(fromName,toName){
     var api=window.autoFlipWorld,from=cityData(fromName),to=cityData(toName);if(!api||!from||!to||from.name===to.name)return 0;
     return Math.min.apply(null,api.transports.map(function(t){return api.trip(from,to,t).minutes;}));
@@ -79,8 +86,8 @@
   };
   window.renderMeetingTimes=function(message){
     var d=selectedDraft;if(!d)return market();var earliest=d.earliest||appointmentEarliest(d.city,d.side),slots=nextSlots(earliest),currentDay=Math.floor(total()/1440)+1;
-    var rows=slots.map(function(t,i){return '<button class="meeting-time" onclick="confirmMeetingTime('+t+')"><span>'+(['Ближайшее','Позже','Вечером','Утром','Днём'][i]||'Время')+'</span><b>'+fmt(t)+'</b><i>›</i></button>';}).join('');
-    render('<div class="app meeting-app">'+head('Время встречи')+(message||'')+
+    var rows=slots.map(function(t,i){return '<button class="meeting-time" onclick="confirmMeetingTime('+t+')"><span>'+slotLabel(t,i)+'</span><b>'+fmt(t)+'</b><i>›</i></button>';}).join('');
+    render('<div class="app meeting-app">'+head('Время встречи')+purchaseStage(3)+(message||'')+
       '<section class="meeting-hero compact"><small>'+esc(d.city).toUpperCase()+'</small><h2>Когда встречаемся?</h2><p>'+esc(d.person)+': «Выбирай время. Если договорились — я это окно держу за тобой.»</p></section>'+
       (d.city!==state.city?'<div class="meeting-travel-warning"><span>🧭</span><div><b>Учтено время на дорогу</b><small>Самое раннее безопасное время: '+fmt(earliest)+'</small></div></div>':'<div class="meeting-travel-ok">✓ Ограничения в один час больше нет — выбери любое будущее время</div>')+
       '<div class="meeting-time-list">'+rows+'</div><div class="meeting-custom"><b>Другое время</b><div><label>День<input id="meetingDay" type="number" min="'+currentDay+'" value="'+Math.max(currentDay,Math.floor(earliest/1440)+1)+'"></label><label>Время<input id="meetingClock" type="time" value="'+timeOnly(earliest)+'"></label></div><button class="action" onclick="confirmCustomMeeting()">Назначить своё время</button></div><button class="action" onclick="returnMeetingPlace()">‹ Изменить место</button></div>');
@@ -93,7 +100,7 @@
   };
   function meetingBooked(id){
     var m=meetingById(id),remote=m&&m.city!==state.city;if(!m)return messages('meetings');
-    render('<div class="app meeting-app">'+head('Встреча назначена')+'<section class="meeting-success"><span>✓</span><small>ДОГОВОРИЛИСЬ</small><h2>'+esc(m.carName)+'</h2><p>'+esc(m.person)+': «Всё, записал. '+esc(m.city)+', '+fmt(m.at)+'. Буду ждать.»</p></section><div class="meeting-ticket"><div><small>ГОРОД</small><b>'+esc(m.city)+'</b></div><div><small>ВРЕМЯ</small><b>'+fmt(m.at)+'</b></div><div><small>СДЕЛКА</small><b>'+esc(meetingLabel(m))+'</b></div></div>'+
+    render('<div class="app meeting-app">'+head('Встреча назначена')+purchaseStage(3)+'<section class="meeting-success"><span>✓</span><small>ДОГОВОРИЛИСЬ</small><h2>'+esc(m.carName)+'</h2><p>'+esc(m.person)+': «Всё, записал. '+esc(m.city)+', '+fmt(m.at)+'. Буду ждать.»</p></section><div class="meeting-ticket"><div><small>ГОРОД</small><b>'+esc(m.city)+'</b></div><div><small>ВРЕМЯ</small><b>'+fmt(m.at)+'</b></div><div><small>СДЕЛКА</small><b>'+esc(meetingLabel(m))+'</b></div></div>'+
       (remote?'<div class="meeting-travel-warning"><span>🗺️</span><div><b>Встреча в другом городе</b><small>Открой карты сейчас и выбери транспорт, который привезёт тебя вовремя.</small></div></div><button class="action green" onclick="openMeetingRoute(\''+m.id+'\')">🧭 Подобрать транспорт в Картах</button>':'<div class="meeting-travel-ok">✓ Ты уже в нужном городе</div>')+
       '<button class="action green" onclick="openMeeting(\''+m.id+'\')">Перейти к встрече</button><button class="action" onclick="messages(\'meetings\')">Все встречи</button></div>');
   }
@@ -118,13 +125,17 @@
   }
   window.openMeeting=function(id){
     processMeetings(false);var m=meetingById(id);if(!m)return messages('meetings');var now=total(),left=m.at-now,ready=isReady(m),place=state.city===m.city;
+    if(m.side==='seller'&&typeof objective!=='undefined'&&typeof objectiveSub!=='undefined'){
+      objective.textContent=ready?'Встреча с продавцом':'Подготовься к встрече';
+      objectiveSub.textContent=ready?'Осмотри автомобиль, проведи диагностику и реши, покупать ли его.':m.carName+' · '+m.city+' · '+fmt(m.at)+'.';
+    }
     var action='';
     if(m.status==='scheduled'&&now<m.at)action='<div class="meeting-countdown"><small>ДО ВСТРЕЧИ</small><b>'+durationShort(left)+'</b></div>'+(place?'<div class="meeting-travel-ok">✓ Ты уже в городе встречи</div><button class="action green" onclick="waitForMeeting(\''+m.id+'\')">Дождаться встречи · '+durationShort(left)+'</button><p class="muted">Пройдёт игровое время. Сроки кредитов и других встреч продолжают идти.</p>':'<button class="action green" onclick="openMeetingRoute(\''+m.id+'\')">🧭 Проложить маршрут в '+esc(m.city)+'</button>')+'<button class="action" onclick="cancelMeeting(\''+m.id+'\')">Отменить встречу</button>';
     else if(ready&&(m.kind==='seller_purchase'||m.kind==='seller_trade'))action='<div class="meeting-arrived"><b>Встреча началась</b><small>Осмотри автомобиль, проведи диагностику или сразу подтверди сделку.</small></div>'+sellerMeetingRoom(m);
     else if(ready)action='<div class="meeting-arrived"><b>Обе стороны на месте</b><small>Можно осмотреть автомобили и завершить сделку.</small></div><button class="action green" onclick="completeMeeting(\''+m.id+'\')">🤝 Подтвердить сделку</button>';
     else if(m.status==='scheduled'&&!place)action='<div class="meeting-answer no"><b>Ты не в том городе</b><span>Встреча проходит в '+esc(m.city)+'. Без твоего присутствия сделка не состоится.</span></div><button class="action green" onclick="openMeetingRoute(\''+m.id+'\')">🧭 Открыть Карты</button>';
     else action='<div class="meeting-result '+m.status+'"><b>'+statusLabel(m)+'</b><span>'+esc(m.result||'Событие завершено.')+'</span></div>';
-    render('<div class="app meeting-app">'+head('Встреча')+'<section class="meeting-hero compact"><small>'+esc(meetingLabel(m).toUpperCase())+'</small><h2>'+esc(m.carName)+'</h2><p>'+esc(personLabel(m))+': '+esc(m.person)+'</p></section><div class="meeting-ticket"><div><small>ГОРОД</small><b>'+esc(m.city)+'</b></div><div><small>ДАТА И ВРЕМЯ</small><b>'+fmt(m.at)+'</b></div><div><small>СТАТУС</small><b>'+statusLabel(m)+'</b></div></div>'+action+'<button class="action" onclick="messages(\'meetings\')">‹ Ко всем встречам</button></div>');
+    render('<div class="app meeting-app">'+head('Встреча')+(m.side==='seller'?purchaseStage(ready?4:3):'')+'<section class="meeting-hero compact"><small>'+esc(meetingLabel(m).toUpperCase())+'</small><h2>'+esc(m.carName)+'</h2><p>'+esc(personLabel(m))+': '+esc(m.person)+'</p></section><div class="meeting-ticket"><div><small>ГОРОД</small><b>'+esc(m.city)+'</b></div><div><small>ДАТА И ВРЕМЯ</small><b>'+fmt(m.at)+'</b></div><div><small>СТАТУС</small><b>'+statusLabel(m)+'</b></div></div>'+action+'<button class="action" onclick="messages(\'meetings\')">‹ Ко всем встречам</button></div>');
   };
   function durationShort(mins){mins=Math.max(0,Math.ceil(mins));var d=Math.floor(mins/1440),h=Math.floor(mins%1440/60),m=mins%60;return (d?d+' д ':'')+(h?h+' ч ':'')+(m?m+' мин':'');}
   window.waitForMeeting=function(id){
