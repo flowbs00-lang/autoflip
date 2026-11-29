@@ -48,6 +48,7 @@ test('large saves are compressed in the browser before upload', () => {
   assert.doesNotMatch(client, /localAt >= remoteAt/);
   assert.match(client, /MIN_UPLOAD_GAP = 15000/);
   assert.match(client, /if \(previous === raw\) return originalSetItem\.call\(this, key, raw\)/);
+  assert.match(client, /state\._saveMeta = stateValue\._saveMeta/);
   assert.match(read('script.js'), /gameTotal\(\)%60===0/);
   assert.match(client, /localStorage\.getItem\(SAVE_KEY\) === raw/);
   assert.match(client, /uploadQueue = Promise\.resolve\(\)/);

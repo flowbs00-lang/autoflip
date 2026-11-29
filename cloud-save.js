@@ -255,6 +255,10 @@
       originalSetItem.call(localStorage, REVISION_KEY, String(revision));
       originalSetItem.call(localStorage, STAMP_KEY, String(payload.updatedAt || Date.now()));
       if (localStorage.getItem(SAVE_KEY) === raw) {
+        // Keep the live game object aligned with the server-enriched snapshot.
+        // Otherwise the next defensive JSON.stringify(state) drops/rewinds
+        // _saveMeta and starts another upload even when gameplay did not change.
+        if (typeof state !== 'undefined' && state && typeof state === 'object') state._saveMeta = stateValue._saveMeta;
         originalSetItem.call(localStorage, SAVE_KEY, uploadedRaw);
         originalSetItem.call(localStorage, VERSION_KEY, String(SAVE_VERSION));
         lastUploadedRaw = uploadedRaw;
