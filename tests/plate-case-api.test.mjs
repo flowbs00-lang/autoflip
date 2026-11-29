@@ -104,7 +104,7 @@ test("claimed AutoPass case opens for free once and bypasses garage level", asyn
   } finally { await f.close(); }
 });
 
-test("cloud save accepts only the exact prepared plate and exact case charge", async () => {
+test("cloud save accepts the exact prepared or committed plate and exact case charge", async () => {
   const f = await fixture();
   try {
     const current = {
@@ -125,6 +125,11 @@ test("cloud save accepts only the exact prepared plate and exact case charge", a
     next.plates.appliedOpeningIds.push(openingId);
     const accepted = await validateSaveIntegrity(f.db, "plate-user", current, next);
     assert.equal(accepted.plateOpenings, 1);
+
+    await f.db.prepare("UPDATE plate_case_openings SET status = 'committed' WHERE user_id = ? AND opening_id = ?")
+      .bind("plate-user", openingId).run();
+    const acceptedAfterCommit = await validateSaveIntegrity(f.db, "plate-user", current, next);
+    assert.equal(acceptedAfterCommit.plateOpenings, 1);
 
     const modified = structuredClone(next);
     modified.plates.items[0].value += 1;

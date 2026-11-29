@@ -151,7 +151,7 @@ async function preparedTransactions(db, userId, ids, clientId) {
   });
 }
 
-async function preparedPlateOpenings(db, userId, ids, clientId) {
+async function recordedPlateOpenings(db, userId, ids, clientId) {
   if (!ids.length) return [];
   const placeholders = ids.map(() => "?").join(", ");
   const rows = await db.prepare(`SELECT opening_id, case_id, price, plate_json, client_id, status
@@ -160,7 +160,12 @@ async function preparedPlateOpenings(db, userId, ids, clientId) {
   const byId = new Map((rows.results || []).map((row) => [row.opening_id, row]));
   return ids.map((id) => {
     const row = byId.get(id);
-    if (!row || row.status !== "prepared" || row.client_id !== clientId) {
+    // The case endpoint can commit an opening immediately after handing the
+    // generated plate to the client. Cloud saving runs on a separate queue, so
+    // a legitimate opening may already be `committed` by the time its exact
+    // plate and charge reach the save validator. Both states are authoritative:
+    // the row is still bound to this user, opening id and client id.
+    if (!row || !["prepared", "committed"].includes(row.status) || row.client_id !== clientId) {
       throw new RequestError("unconfirmed_plate_opening", 409);
     }
     return { ...row, price: Number(row.price), plate: JSON.parse(row.plate_json) };
@@ -231,7 +236,7 @@ export async function validateSaveIntegrity(db, userId, current, next) {
   const transactions = await preparedTransactions(db, userId, newTransactionIds, clientId);
   const currentPlateOpenings = plateOpeningIds(current);
   const newPlateOpeningIds = [...plateOpeningIds(next)].filter((id) => !currentPlateOpenings.has(id));
-  const plateOpenings = await preparedPlateOpenings(db, userId, newPlateOpeningIds, clientId);
+  const plateOpenings = await recordedPlateOpenings(db, userId, newPlateOpeningIds, clientId);
 
   const currentCars = uniqueMap(list(current.cars), carKey, "duplicate_car_id");
   const nextCars = uniqueMap(list(next.cars), carKey, "duplicate_car_id");
