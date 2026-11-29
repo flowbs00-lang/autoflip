@@ -59,3 +59,11 @@ test('seller meeting shows the car and allows diagnosis before confirmation',()=
   assert.equal(g.state.money,before-5000);assert.equal(m.diagnostic.found,true);assert.match(g.html,/Коробка/);assert.equal(g.purchases,0);
   g.c.declineMeetingDeal(m.id);assert.equal(m.status,'cancelled');assert.equal(g.purchases,0);
 });
+
+test('meeting presets use labels that match the displayed time of day',()=>{
+  const g=game();g.c.buy(0,90000);g.c.chooseMeetingPlace('Москва');
+  assert.match(g.html,/Ближайшее/);
+  assert.match(g.html,/Через 2 часа/);
+  assert.doesNotMatch(g.html,/<span>Вечером<\/span><b>День \d+ · 10:00/);
+  assert.doesNotMatch(g.html,/<span>Утром<\/span><b>День \d+ · 14:00/);
+});
