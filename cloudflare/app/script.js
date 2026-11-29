@@ -705,7 +705,7 @@ function updateGameClockUI(){
   document.querySelectorAll('.clock').forEach(function(el){el.textContent=time;});
   document.querySelectorAll('.home-top small').forEach(function(el){el.textContent=date;});
 }
-(typeof startVisibleInterval==='function'?startVisibleInterval:function(fn,delay){return setInterval(fn,delay);})(function(){updateGameClockUI();updateMarketCountdownUI();if(typeof window.updateBankCooldownUI==='function')window.updateBankCooldownUI();if(gameTotal()%10===0){syncGameClock();localStorage.setItem(KEY,JSON.stringify(state));}},1000);
+(typeof startVisibleInterval==='function'?startVisibleInterval:function(fn,delay){return setInterval(fn,delay);})(function(){updateGameClockUI();updateMarketCountdownUI();if(typeof window.updateBankCooldownUI==='function')window.updateBankCooldownUI();if(gameTotal()%60===0){syncGameClock();localStorage.setItem(KEY,JSON.stringify(state));}},1000);
 window.addEventListener('beforeunload',function(){syncGameClock();localStorage.setItem(KEY,JSON.stringify(state));});
 function advanceGameMinutes(mins){
   clockAnchorTotal=gameTotal()+Math.max(0,Math.round(Number(mins)||0));

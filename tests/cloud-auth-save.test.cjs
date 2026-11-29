@@ -47,6 +47,8 @@ test('large saves are compressed in the browser before upload', () => {
   assert.match(client, /AUTOFLIP_USE_CLOUD_SAVE/);
   assert.doesNotMatch(client, /localAt >= remoteAt/);
   assert.match(client, /MIN_UPLOAD_GAP = 15000/);
+  assert.match(client, /if \(previous === raw\) return originalSetItem\.call\(this, key, raw\)/);
+  assert.match(read('script.js'), /gameTotal\(\)%60===0/);
   assert.match(client, /localStorage\.getItem\(SAVE_KEY\) === raw/);
   assert.match(client, /uploadQueue = Promise\.resolve\(\)/);
   assert.match(client, /REVISION_KEY = 'autoflip-cloud-revision'/);

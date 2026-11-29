@@ -131,6 +131,10 @@
   function interceptedSetItem(key, value) {
     if (this !== localStorage || key !== SAVE_KEY || applyingRemote) return originalSetItem.call(this, key, value);
     var previous = localStorage.getItem(SAVE_KEY), raw = String(value), changedAt = Date.now();
+    // Several UI timers persist defensively even when the serialized game
+    // state did not change. Do not turn those no-op writes into endless cloud
+    // uploads or a misleading "waiting for cloud" status.
+    if (previous === raw) return originalSetItem.call(this, key, raw);
     if (previous && previous !== raw && changedAt - lastBackupAt >= 120000) checkpointRaw(previous, 'Периодическое автосохранение', {});
     originalSetItem.call(this, key, raw);
     originalSetItem.call(localStorage, DIRTY_KEY, '1');
