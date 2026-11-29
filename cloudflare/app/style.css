@@ -1320,6 +1320,18 @@ button[disabled]{cursor:default}
 @media(max-width:500px){
   .auto-market-photo{height:128px}
   .car-detail-photo{height:182px}
+  .auto-market-filters{
+    display:grid!important;
+    grid-template-columns:repeat(5,minmax(0,1fr));
+    overflow:visible!important;
+  }
+  .auto-market-filters button{
+    min-width:0!important;
+    padding:6px 2px!important;
+    flex-direction:column;
+    gap:2px!important;
+    font-size:8px!important;
+  }
 }
 
 
