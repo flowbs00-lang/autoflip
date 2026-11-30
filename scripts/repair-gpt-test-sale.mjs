@@ -1,4 +1,5 @@
 import { DatabaseSync } from 'node:sqlite';
+import { gzipSync, gunzipSync } from 'node:zlib';
 
 const databasePath = process.argv[2];
 const nickname = process.argv[3];
@@ -15,7 +16,11 @@ const row = db.prepare(`
 `).get(nickname);
 if (!row) throw new Error('Test account save not found');
 
-const state = JSON.parse(row.data_json);
+const compressed = row.data_json.startsWith('gz:');
+const decodedJson = compressed
+  ? gunzipSync(Buffer.from(row.data_json.slice(3), 'base64')).toString('utf8')
+  : row.data_json;
+const state = JSON.parse(decodedJson);
 const history = Array.isArray(state.businessHistory) ? state.businessHistory : [];
 const sale = history.find((entry) => entry && entry.car === 'Авто со свалки · проект' && Number(entry.buy) === 32400 && Number(entry.sale) === 46000 && Number(entry.profit) === 11600);
 if (!sale || Number(state.money) !== 113267 || Number(state.deals) !== 2) {
@@ -52,11 +57,13 @@ try {
     INSERT OR IGNORE INTO game_save_backups (user_id, revision, data_json, created_at)
     VALUES (?, ?, ?, ?)
   `).run(row.user_id, row.revision, row.data_json, now);
+  const updatedJson = JSON.stringify(state);
+  const storedJson = compressed ? `gz:${gzipSync(updatedJson).toString('base64')}` : updatedJson;
   const result = db.prepare(`
     UPDATE game_saves
     SET data_json = ?, revision = revision + 1, updated_at = ?
     WHERE user_id = ? AND revision = ?
-  `).run(JSON.stringify(state), now, row.user_id, row.revision);
+  `).run(storedJson, now, row.user_id, row.revision);
   if (Number(result.changes) !== 1) throw new Error('Concurrent save update detected');
   db.exec('COMMIT');
 } catch (error) {
@@ -65,6 +72,9 @@ try {
 }
 
 const verified = db.prepare('SELECT revision, data_json FROM game_saves WHERE user_id = ?').get(row.user_id);
-const finalState = JSON.parse(verified.data_json);
+const finalJson = verified.data_json.startsWith('gz:')
+  ? gunzipSync(Buffer.from(verified.data_json.slice(3), 'base64')).toString('utf8')
+  : verified.data_json;
+const finalState = JSON.parse(finalJson);
 console.log(JSON.stringify({ ok: true, nickname, revision: Number(verified.revision), money: finalState.money, rep: finalState.rep, deals: finalState.deals, profit: finalState.businessHistory[0].profit, backupPath }));
 db.close();
