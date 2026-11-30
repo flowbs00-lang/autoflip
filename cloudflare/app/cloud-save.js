@@ -189,6 +189,11 @@
     if (remoteVersion > SAVE_VERSION) { emit('blocked', 'Нужна новая версия игры для загрузки сохранения'); return false; }
     applyingRemote = true;
     var raw = JSON.stringify(payload.save);
+    // Keep the running game aligned before reloading. The clock and other
+    // defensive timers can persist `state` between this write and pagehide;
+    // leaving the old object alive would immediately put the stale local
+    // progress back into localStorage and undo the explicit cloud restore.
+    if (typeof state !== 'undefined' && state && typeof state === 'object') state = payload.save;
     originalSetItem.call(localStorage, SAVE_KEY, raw);
     originalSetItem.call(localStorage, STAMP_KEY, String(payload.updatedAt || Date.now()));
     originalSetItem.call(localStorage, REVISION_KEY, String(payload.revision || 0));
