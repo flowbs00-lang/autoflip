@@ -57,6 +57,17 @@ test('buyer exchange preserves other garage cars, cash, accounting and closes li
   assert.equal(c.state.businessHistory[0].profit,20000);
   const before=JSON.stringify(c.state);c.completeBuyerTrade('B1',100000);assert.equal(JSON.stringify(c.state),before);
 });
+test('buyer sale profit includes diagnostics, documents and other car costs',()=>{
+  const g=game(),c=g.c;buyer(g,{trade:false,tradeCar:null,tradeValue:0,offer:100000});
+  const sold=c.state.cars[0];Object.assign(sold,{repairSpent:2000,diagnosticSpent:15000,documentSpent:3000,otherSpent:1000});
+  c.completeBuyerSale('B1',100000);
+  assert.equal(c.state.businessHistory[0].profit,-1000);
+  assert.equal(c.state.businessHistory[0].diagnostic,15000);
+  assert.equal(c.state.businessHistory[0].documents,3000);
+  assert.equal(c.state.businessHistory[0].other,1000);
+  assert.equal(c.state.rep,94);
+  assert.match(c.state.repHistory[0].reason,/^Убыточная продажа/);
+});
 test('both exchange paths can produce a fault or a healthy car',()=>{
   for(const mode of ['seller','buyer'])for(const roll of [.599,.60,.9]){
     const g=game(),c=g.c;g.random(roll);
