@@ -769,9 +769,9 @@ garage=function(){const c=state.car;if(!c)return garageBase();const current=c.re
   window.completeBuyerSale=function(id,price){
     const x=(state.buyerInbox||[]).find(v=>v.id===id),l=x&&listingById(x.listingId),c=listingCar(l);if(l)state.activeListing=l;
     if(!activeBuyer(x)||!c||x.trade||x.status!=='accepted'||Number(price)!==Number(x.offer)||!Number.isFinite(Number(price))||Number(price)<10000)return messages();
-    const finalPrice=round1000(price),repairSpent=Number(c.repairSpent||0),profit=finalPrice-Number(c.buy||0)-repairSpent;
+    const finalPrice=round1000(price),repairSpent=Number(c.repairSpent||0),diagnosticSpent=Number(c.diagnosticSpent||0),documentSpent=Number(c.documentSpent||0),otherSpent=Number(c.otherSpent||0),carCosts=repairSpent+diagnosticSpent+documentSpent+otherSpent,profit=finalPrice-Number(c.buy||0)-carCosts;
     if(typeof AUTOFLIP_CHECKPOINT==='function')AUTOFLIP_CHECKPOINT('Перед продажей автомобиля',{car:c.name,amount:finalPrice});
-    const beforeRep=Number(state.rep||0),invested=Math.max(1,Number(c.buy||0)+repairSpent),margin=profit/invested;
+    const beforeRep=Number(state.rep||0),invested=Math.max(1,Number(c.buy||0)+carCosts),margin=profit/invested;
     let delta=0,streakBonus=0;
     if(profit<0){delta=-6;state.profitStreak=0;}
     else{
@@ -787,7 +787,7 @@ garage=function(){const c=state.car;if(!c)return garageBase();const current=c.re
     state.repHistory.unshift({delta:delta,reason:(profit<0?'Убыточная продажа ':'Прибыль '+money(profit)+' на ')+c.name+(streakBonus?' · серия +'+streakBonus:''),day:state.day});
     state.repHistory=state.repHistory.slice(0,20);
     if(!Array.isArray(state.businessHistory))state.businessHistory=[];
-    state.businessHistory.unshift({car:c.name,buy:Number(c.buy||0),repair:repairSpent,sale:finalPrice,profit:profit,rep:delta,day:state.day,city:c.city,year:c.year});
+    state.businessHistory.unshift({car:c.name,buy:Number(c.buy||0),repair:repairSpent,diagnostic:diagnosticSpent,documents:documentSpent,other:otherSpent,sale:finalPrice,profit:profit,rep:delta,day:state.day,city:c.city,year:c.year});
     state.businessHistory=state.businessHistory.slice(0,30);
     x.status='sold';x.offer=finalPrice;
     (state.buyerInbox||[]).forEach(v=>{if(v.listingId===x.listingId&&v.id!==x.id&&v.status!=='sold')v.status='declined';});
@@ -795,10 +795,10 @@ garage=function(){const c=state.car;if(!c)return garageBase();const current=c.re
     if(Array.isArray(state.cars))state.cars=state.cars.filter(v=>carKey(v)!==carKey(c));
     if(state.car===c)state.car=(state.cars&&state.cars[0])||null;
     state.activeListings=listings().filter(v=>v.id!==x.listingId);state.activeListing=state.activeListings[0]||null;
-    log('Продан '+c.name+' за '+money(finalPrice)+'. Прибыль '+money(profit)+'.');
+    log('Продан '+c.name+' за '+money(finalPrice)+'. '+(profit>=0?'Прибыль ':'Убыток ')+money(Math.abs(profit))+'.');
     if(typeof AUTOFLIP_RECORD_OPERATION==='function')AUTOFLIP_RECORD_OPERATION('sale',{car:c.name,amount:finalPrice,result:profit},true);
     saveLife();
-    render('<div class="app">'+head('Сделка завершена')+'<div class="note"><h3>🎉 '+c.name+' продан</h3><div class="hero-line"><span>Цена продажи</span><strong>'+money(finalPrice)+'</strong></div><div class="hero-line"><span>Покупка + ремонт</span><strong>'+money(Number(c.buy||0)+repairSpent)+'</strong></div><div class="hero-line"><span>Результат</span><strong class="profit">'+(profit>=0?'+':'')+money(profit)+'</strong></div><div class="hero-line"><span>Репутация</span><strong>'+(delta>=0?'+':'')+delta+'</strong></div></div><button class="action green" onclick="market()">🚗 Искать следующий автомобиль</button><button class="action" onclick="home()">📱 На главный экран</button></div>');
+    render('<div class="app">'+head('Сделка завершена')+'<div class="note"><h3>🎉 '+c.name+' продан</h3><div class="hero-line"><span>Цена продажи</span><strong>'+money(finalPrice)+'</strong></div><div class="hero-line"><span>Покупка + все расходы</span><strong>'+money(Number(c.buy||0)+carCosts)+'</strong></div><div class="hero-line"><span>Результат</span><strong class="'+(profit>=0?'profit':'market-bad')+'">'+(profit>=0?'+':'')+money(profit)+'</strong></div><div class="hero-line"><span>Репутация</span><strong>'+(delta>=0?'+':'')+delta+'</strong></div></div><button class="action green" onclick="market()">🚗 Искать следующий автомобиль</button><button class="action" onclick="home()">📱 На главный экран</button></div>');
   };
 
   window.completeBuyerTrade=function(id,dealValue){
@@ -808,8 +808,8 @@ garage=function(){const c=state.car;if(!c)return garageBase();const current=c.re
     const finalValue=round1000(dealValue),tradeValue=round1000(x.tradeValue),cash=finalValue-tradeValue;
     if(cash<0&&Number(state.money||0)<Math.abs(cash))return alert('Для обмена нужно доплатить '+money(Math.abs(cash))+'. На руках недостаточно денег.');
     if(typeof AUTOFLIP_CHECKPOINT==='function')AUTOFLIP_CHECKPOINT('Перед обменом автомобиля',{car:c.name,target:x.tradeCar.name});
-    const repairSpent=Number(c.repairSpent||0),profit=finalValue-Number(c.buy||0)-repairSpent;
-    const beforeRep=Number(state.rep||0),invested=Math.max(1,Number(c.buy||0)+repairSpent),margin=profit/invested;
+    const repairSpent=Number(c.repairSpent||0),diagnosticSpent=Number(c.diagnosticSpent||0),documentSpent=Number(c.documentSpent||0),otherSpent=Number(c.otherSpent||0),carCosts=repairSpent+diagnosticSpent+documentSpent+otherSpent,profit=finalValue-Number(c.buy||0)-carCosts;
+    const beforeRep=Number(state.rep||0),invested=Math.max(1,Number(c.buy||0)+carCosts),margin=profit/invested;
     let delta=0,streakBonus=0;
     if(profit<0){delta=-6;state.profitStreak=0;}
     else{
@@ -825,7 +825,7 @@ garage=function(){const c=state.car;if(!c)return garageBase();const current=c.re
     state.repHistory.unshift({delta:delta,reason:'Обмен '+c.name+' · оценка '+money(finalValue)+(profit>=0?' · прибыль '+money(profit):' · убыток '+money(Math.abs(profit))),day:state.day});
     state.repHistory=state.repHistory.slice(0,20);
     if(!Array.isArray(state.businessHistory))state.businessHistory=[];
-    state.businessHistory.unshift({car:c.name,buy:Number(c.buy||0),repair:repairSpent,sale:finalValue,profit:profit,rep:delta,day:state.day,city:c.city,year:c.year,exchange:true,received:x.tradeCar.name});
+    state.businessHistory.unshift({car:c.name,buy:Number(c.buy||0),repair:repairSpent,diagnostic:diagnosticSpent,documents:documentSpent,other:otherSpent,sale:finalValue,profit:profit,rep:delta,day:state.day,city:c.city,year:c.year,exchange:true,received:x.tradeCar.name});
     state.businessHistory=state.businessHistory.slice(0,30);
 
     x.status='sold';x.offer=finalValue;x.tradeCompleted=true;
