@@ -51,6 +51,7 @@ test('large saves are compressed in the browser before upload', () => {
   assert.match(client, /state\._saveMeta = stateValue\._saveMeta/);
   assert.match(client, /window\.addEventListener\('storage'/);
   assert.match(client, /state = incoming/);
+  assert.match(client, /state = payload\.save/);
   assert.doesNotMatch(client, /state\._saveMeta = incoming\._saveMeta/);
   assert.match(read('script.js'), /gameTotal\(\)%60===0/);
   assert.match(client, /localStorage\.getItem\(SAVE_KEY\) === raw/);
