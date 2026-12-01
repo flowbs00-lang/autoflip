@@ -45,6 +45,7 @@ test('large saves are compressed in the browser before upload', () => {
   assert.match(client, /Never replace an unsynced device save automatically/);
   assert.match(client, /AUTOFLIP_EXPORT_LOCAL_SAVE/);
   assert.match(client, /AUTOFLIP_USE_CLOUD_SAVE/);
+  assert.match(client, /cloud\.status === 'conflict' \|\| cloud\.status === 'blocked'/);
   assert.doesNotMatch(client, /localAt >= remoteAt/);
   assert.match(client, /MIN_UPLOAD_GAP = 15000/);
   assert.match(client, /if \(previous === raw\) return originalSetItem\.call\(this, key, raw\)/);
