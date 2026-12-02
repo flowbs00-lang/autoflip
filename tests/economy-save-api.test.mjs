@@ -189,7 +189,11 @@ test("rewards, loans and plate sales are checked against the cloud save", async 
     response = await prepare({ transactionId: "plate:sale:plate-one", type: "plate_sale", amount: 500000, sourceId: "plate-one", car: "А111МР" });
     assert.equal(response.status, 200);
 
-    await storeSave({ plates: { items: [{ id: "premium-one", number: "А777АА", value: 500000, premium: true, tradable: false }] } }, 6);
+    await storeSave({ plates: { items: [{ id: "custom-one", number: "А555МР", value: 500000, premium: true, tradable: true }] } }, 6);
+    response = await prepare({ transactionId: "plate:sale:custom-one", type: "plate_sale", amount: 500000, sourceId: "custom-one", car: "А555МР" });
+    assert.equal(response.status, 200);
+
+    await storeSave({ plates: { items: [{ id: "premium-one", number: "А777АА", value: 500000, premium: true, tradable: false }] } }, 7);
     response = await prepare({ transactionId: "plate:sale:premium-one", type: "plate_sale", amount: 500000, sourceId: "premium-one", car: "А777АА" });
     assert.equal(response.status, 409);
     assert.equal((await response.json()).error, "plate_not_tradable");
