@@ -53,7 +53,7 @@
   function renderMap(target){
     var current=city(state.city);routeTarget=target||routeTarget||current.id;
     render('<div class="app world-app">'+head('Карта России')+
-      '<section class="world-summary"><div><small>ТЕКУЩИЙ ГОРОД</small><h2>'+esc(current.name)+'</h2><p>Выбери направление любым удобным способом.</p></div><span>20<small>городов</small></span></section>'+routeSelector()+staticMiniMap()+routePanel(routeTarget)+cityDirectory()+'</div>');
+      '<section class="world-summary"><div><small>ТЕКУЩИЙ ГОРОД</small><h2>'+esc(current.name)+'</h2><p>Выбери город в планировщике или на схеме.</p></div><span>20<small>городов</small></span></section>'+routeSelector()+staticMiniMap()+routePanel(routeTarget)+'</div>');
   }
   window.mapApp=function(){routeTarget=city(state.city).id;renderMap(routeTarget);};
   window.openCityRoute=function(id){routeTarget=city(id).id;renderMap(routeTarget);};

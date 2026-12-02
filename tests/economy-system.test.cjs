@@ -63,6 +63,25 @@ test('business hub covers next actions, goals, service staff and economic statis
   assert.match(html,/economy-system\.css/);
 });
 
+test('accounting includes every car cost, migrates old histories and uses net profit for goals',()=>{
+  for(const token of ['accountingV4','diagnostic','documents','car_cost','repair','carFinances(sold,m.price)','result.profit'])assert.match(economy,new RegExp(token.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')));
+  assert.match(economy,/record\('diagnostic',cost/);
+  assert.match(economy,/record\('repair',amount/);
+  assert.match(economy,/AUTOFLIP_GARAGE_PROGRESS\('inspections'/);
+  assert.doesNotMatch(economy,/if\(delta>0\)addGoal\('profit',delta\)/);
+});
+
+test('task rows distinguish pending, in-progress and completed states',()=>{
+  const g=game(),weekly=g.c.state.economy.goals.weekly;weekly.targets[0].value=2;g.c.economyHub();
+  assert.match(g.html(),/article class="progress"><span>◔/);
+  assert.match(g.html(),/article class="pending"><span>○/);
+  weekly.targets.forEach(x=>x.value=x.need);g.c.economyHub();assert.match(g.html(),/article class="done"><span>✓/);
+});
+
+test('opportunities connect auction lots, regional events, collections and clans',()=>{
+  for(const token of ['economyOpportunities','Предаукционный отбор','economy-event-card','economy-collection-road','economy-clan-short'])assert.match(economy,new RegExp(token));
+});
+
 test('removed tuning cannot remain in garage navigation, requirements or public profiles',()=>{
   const garage=fs.readFileSync(path.join(root,'garage-system.js'),'utf8');
   const community=fs.readFileSync(path.join(root,'community.js'),'utf8');

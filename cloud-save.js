@@ -111,7 +111,7 @@
     if (typeof state === 'undefined' || !state || typeof state !== 'object') return null;
     if (!Array.isArray(state.operationLog)) state.operationLog = [];
     details = details && typeof details === 'object' ? details : {};
-    var labels = { purchase: 'Покупка автомобиля', sale: 'Продажа автомобиля', repair: 'Ремонт автомобиля', exchange: 'Обмен автомобиля', donation: 'Покупка в магазине' };
+    var labels = { purchase: 'Покупка автомобиля', sale: 'Продажа автомобиля', repair: 'Ремонт автомобиля', diagnostic: 'Диагностика автомобиля', documents: 'Проверка документов', car_cost: 'Дополнительные расходы', exchange: 'Обмен автомобиля', donation: 'Покупка в магазине', reward: 'Игровая награда' };
     var entry = {
       id: 'op-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7),
       type: type,
@@ -367,7 +367,7 @@
     if (typeof render !== 'function' || typeof head !== 'function' || typeof state === 'undefined') return;
     var cloud = window.AUTOFLIP_CLOUD || {}, backup = safeJson(localStorage.getItem(BACKUP_KEY) || '') || indexedBackup || null, operations = Array.isArray(state.operationLog) ? state.operationLog.slice(0, 20) : [];
     function esc(value) { return String(value == null ? '' : value).replace(/[&<>"']/g, function (char) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]; }); }
-    var icons = { purchase: '🚗', sale: '💰', repair: '🔧', exchange: '🔄', donation: '◆' };
+    var icons = { purchase: '🚗', sale: '💰', repair: '🔧', diagnostic: '🔎', documents: '📄', car_cost: '⚠️', exchange: '🔄', donation: '◆', reward: '🏆' };
     var rows = operations.map(function (item) { return '<article class="save-operation"><span>' + (icons[item.type] || '•') + '</span><div><b>' + esc(item.label || 'Операция') + '</b><small>' + (item.car ? esc(item.car) + ' · ' : '') + new Date(Number(item.at || 0)).toLocaleString('ru-RU') + '</small></div>' + (item.amount ? '<strong>' + Number(item.amount).toLocaleString('ru-RU') + ' ₽</strong>' : '') + '</article>'; }).join('');
     var serverRows = cloudBackups === null ? '<div class="note">Загружаем серверные копии…</div>' : cloudBackups.length ? cloudBackups.map(function (item) { return '<button class="action" onclick="AUTOFLIP_RESTORE_CLOUD_BACKUP(' + Number(item.revision) + ')">Версия ' + Number(item.revision) + ' · ' + new Date(Number(item.createdAt || 0)).toLocaleString('ru-RU') + '</button>'; }).join('') : '<div class="note">Серверные копии появятся после следующих облачных сохранений.</div>';
     var conflictActions = cloud.status === 'conflict' || cloud.status === 'blocked' ? '<button class="action green" onclick="AUTOFLIP_EXPORT_LOCAL_SAVE()">Скачать локальную копию</button><button class="action" onclick="AUTOFLIP_USE_CLOUD_SAVE()">Использовать облачную версию</button>' : '';
