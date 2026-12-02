@@ -20,10 +20,19 @@ test('new and upgraded garages expose the correct capacity',()=>{
 
 test('level one requires all five tasks and reputation before upgrade',()=>{
   const g=game({money:1000000,rep:20,day:1,cars:[],deals:0,loan:0});
-  Object.assign(g.c.state.garageProgress.stats,{sales:5,trades:2,loans:1,coinflip5000:1});
+  Object.assign(g.c.state.garageProgress.stats,{sales:5,trades:2,loans:1,inspections:1});
   g.c.garageLevelUp();assert.equal(g.c.state.garageProgress.level,1);
   g.c.garageRenovate();assert.equal(g.c.state.money,985000);
   g.c.garageLevelUp();assert.equal(g.c.state.garageProgress.level,2);assert.equal(g.c.garageCapacity(),3);assert.match(g.html(),/Новый уровень/);
+});
+
+test('removed Coinflip progress migrates to diagnostics without blocking garage levels',()=>{
+  const g=game({money:1000000,rep:20,day:1,cars:[],deals:0,loan:0,garageProgress:{level:1,stats:{coinflip5000:3},renovations:{},eventKeys:[]}});
+  assert.equal(g.c.state.garageProgress.stats.inspections,3);
+  g.c.AUTOFLIP_GARAGE_PROGRESS('inspections','diag:one');
+  g.c.AUTOFLIP_GARAGE_PROGRESS('inspections','diag:one');
+  assert.equal(g.c.state.garageProgress.stats.inspections,4);
+  g.c.garageProgress();assert.doesNotMatch(g.html(),/Coinflip|ставк/i);
 });
 
 test('service unlocks at five and offers exactly three different timed repairs',()=>{

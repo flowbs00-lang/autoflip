@@ -38,10 +38,19 @@ function profanityKey(value) {
     .replace(/[^\p{L}\p{N}]/gu, "");
 }
 
+function containsCommunityProfanity(key) {
+  if (!key) return false;
+  if (PROFANITY_PATTERNS.some((pattern) => pattern.test(key))) return true;
+  // Also catch a prohibited root hidden inside a longer invented word. Keep a
+  // narrow allow-list for ordinary words whose ending only looks similar.
+  if (/^(?:за|пере)?страхуй(?:те|тесь|ся)?$/u.test(key)) return false;
+  return /(?:бляд|блят|пизд|пезд|хуйн|ху(?:й|я|е|ё|и)|за[её]б|на[её]б|у[её]б|вы[её]б|долбо|залуп|дроч|шлюх|мраз)/u.test(key);
+}
+
 export function maskCommunityProfanity(value) {
   return String(value == null ? "" : value).replace(/[\p{L}\p{N}]+(?:[.*_~+-][\p{L}\p{N}]+)*/gu, (token) => {
     const key = profanityKey(token);
-    return PROFANITY_PATTERNS.some((pattern) => pattern.test(key)) ? "*".repeat([...token].length) : token;
+    return containsCommunityProfanity(key) ? "*".repeat([...token].length) : token;
   });
 }
 

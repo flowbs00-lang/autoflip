@@ -83,6 +83,8 @@ test('chat masks profanity for players and hides moderation actions in a compact
   const css = read('community.css');
   assert.equal(maskCommunityProfanity('Ты блядь и хуй.'), 'Ты ***** и ***.');
   assert.equal(maskCommunityProfanity('б.л.я.д.ь'), '*********');
+  assert.equal(maskCommunityProfanity('слово-кечикхуйло'), '****************');
+  assert.equal(maskCommunityProfanity('застрахуйте машину'), 'застрахуйте машину');
   assert.equal(maskCommunityProfanity('небо, хлеб, худой и учеба'), 'небо, хлеб, худой и учеба');
   assert.match(api, /displayBody: maskCommunityProfanity\(message\.body\)/);
   assert.match(client, /message\.displayBody == null \? message\.body : message\.displayBody/);

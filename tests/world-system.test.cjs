@@ -34,13 +34,14 @@ test('trip charges money, advances time and switches city market',()=>{
   assert.equal(g.c.state.city,'Киров');assert.equal(g.c.state.marketCityFilter,'Киров');assert.ok(g.c.state.money<before);assert.ok(g.advanced()>0);assert.equal(g.c.state.travelHistory.length,1);
 });
 
-test('map exposes a working directory button for every city',()=>{
+test('map exposes one compact planner and one working city board without a duplicate directory',()=>{
   const g=worldGame();g.c.mapApp();
   assert.match(g.html(),/ПЛАНИРОВЩИК ПОЕЗДКИ/);assert.match(g.html(),/<select[^>]+onchange="openCityRoute\(this.value\)"/);
+  assert.doesNotMatch(g.html(),/ВСЕ НАПРАВЛЕНИЯ|world-city-directory/);
   for(const city of g.c.autoFlipWorld.cities){
     assert.match(g.html(),new RegExp("openCityRoute\\('"+city.id+"'\\)"));
     g.c.openCityRoute(city.id);
-    assert.match(g.html(),new RegExp('world-city-choice [^"\\n]*selected'));
+    assert.match(g.html(),new RegExp('world-map-city [^"\\n]*selected'));
     assert.match(g.html(),new RegExp(city.name));
   }
 });

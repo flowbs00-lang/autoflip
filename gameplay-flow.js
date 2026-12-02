@@ -7,6 +7,7 @@
   function line(label,value){return '<div class="af-cost-row"><span>'+esc(label)+'</span><b>'+money(value)+'</b></div>';}
   function signed(v){return (v>0?'+':'')+money(v);}
   function costs(car){return amount(car.buy)+amount(car.repairSpent)+amount(car.diagnosticSpent)+amount(car.documentSpent)+amount(car.otherSpent);}
+  window.AUTOFLIP_DEAL_FINANCES=function(car,sale){car=car||{};var buy=amount(car.buy),repair=amount(car.repairSpent),diagnostic=amount(car.diagnosticSpent),documents=amount(car.documentSpent),other=amount(car.otherSpent),revenue=amount(sale),total=buy+repair+diagnostic+documents+other;return{buy:buy,repair:repair,diagnostic:diagnostic,documents:documents,other:other,costs:total,sale:revenue,profit:revenue-total};};
   function due(car){return amount(car.unplannedCost)+(car.needsTow?Math.max(5000,Math.round(Number(car.market||car.buy||0)*.012/1000)*1000):0);}
   window.AUTOFLIP_CAR_FINANCES=function(car){
     var issue=car.flipCondition||{},repair=!issue.healthy&&!issue.repaired?amount(issue.cost):0,paid=costs(car),unpaid=due(car),estimate=repair?amount(car.healthyMarket):amount(car.market),invested=paid+repair+unpaid,profit=estimate-invested;

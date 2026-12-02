@@ -21,9 +21,9 @@ html.autoflip-booting .phone::after{content:"AUTOFLIP";position:absolute;inset:5
 <link rel="stylesheet" href="community.css?v=20261019-1">
 <link rel="stylesheet" href="community-profile.css?v=20261008-1">
 <link rel="stylesheet" href="store.css?v=20261010-1">
-<link rel="stylesheet" href="economy-system.css?v=20261010-3">
+<link rel="stylesheet" href="economy-system.css?v=20261201-1">
 <link rel="stylesheet" href="theme-polish.css?v=20261011-1">
-<link rel="stylesheet" href="mobile-redesign.css?v=20261018-1">
+<link rel="stylesheet" href="mobile-redesign.css?v=20261201-1">
 <link rel="stylesheet" href="gameplay-flow.css?v=20261102-1">
 <link rel="stylesheet" href="unified-game.css?v=20261124-1">
 <link rel="stylesheet" href="autopass.css?v=20261123-1">
@@ -61,7 +61,7 @@ html.autoflip-booting .phone::after{content:"AUTOFLIP";position:absolute;inset:5
   <a href="photo-credits.html" target="_blank" rel="noopener">Авторы, лицензии и изменения фотографий</a>
 </aside>
 <footer>AutoFlip · Твой следующий ход · 2026 · <a href="photo-credits.html" target="_blank" rel="noopener">Авторы фотографий</a> · <a href="restoration-photo-credits.html" target="_blank" rel="noopener">Фото проектов</a></footer>
-<script src="cloud-save.js?v=20261201-1"></script>
+<script src="cloud-save.js?v=20261201-2"></script>
 <script src="world-data.js?v=20261006-1"></script>
 <script src="legacy-photo-map.js?v=20261023-1"></script>
 <script src="script_base.js?v=20261123-3"></script>
@@ -1531,7 +1531,7 @@ garage=function(){const c=state.car;if(!c)return garageBase();const current=c.re
   }
   function activeSummary(cr){
     if(!cr||!cr.active||Number(state.loan||0)<=0){
-      return '<section class="bank-home-credit empty"><div class="bank-home-credit-copy"><small>МОЙ КРЕДИТ</small><h3>Кредита сейчас нет</h3><p>'+(cooldownLeft()?'Банк временно приостановил выдачу нового кредита.':'Выбери сумму, проверь условия и оформи кредит в пару нажатий.')+'</p></div><button onclick="bankCredits()">Открыть кредиты</button></section>';
+      return '<section class="bank-home-credit empty"><div class="bank-home-credit-copy"><small>МОЙ КРЕДИТ</small><h3>Кредита сейчас нет</h3><p>'+(cooldownLeft()?'Выдача временно недоступна. После погашения действует пауза 48 игровых часов.':'Выбери сумму, проверь условия и оформи кредит в пару нажатий.')+'</p></div><button onclick="bankCredits()">Открыть кредиты</button></section>';
     }
     var late=Math.max(0,Number(cr.penaltyDaysApplied||0));
     return '<section class="bank-home-credit '+(late?'overdue':'')+'">'+
@@ -1572,29 +1572,9 @@ garage=function(){const c=state.car;if(!c)return garageBase();const current=c.re
         '<div class="bank-home-rating-score"><small>КРЕДИТНЫЙ РЕЙТИНГ</small><div><b>'+c.rating+'</b><span>/100</span></div><em>'+ratingName(c.rating)+'</em></div>'+
         '<div class="bank-home-rating-info"><div class="bank-home-rating-line"><i><b style="width:'+c.rating+'%"></b></i></div><p>'+ratingGoal(c)+'</p><span>Как растёт рейтинг →</span></div>'+
       '</section>'+
-      '<button class="bank-credit-cta" onclick="bankCredits()">'+
-        '<span class="bank-credit-cta-icon">₽</span>'+
-        '<div><small>ДОСТУПНЫЕ КРЕДИТЫ</small><b>Посмотреть доступные кредиты</b><em>'+(cooldownLeft()?'Выдача временно недоступна':has?'Есть активный кредит':'Сейчас доступно до '+bm(top.amount))+'</em></div>'+
-        '<strong>›</strong>'+
-      '</button>'+
       cooldownNotice('home')+
-      homeCreditLevels(c)+
-      quickActions(cr)+
       activeSummary(cr)+
-      '<section class="bank-home-info-card">'+
-        '<div class="bank-home-section-title"><b>Кредитный профиль</b><button onclick="bankRating()">Подробнее →</button></div>'+
-        '<div class="bank-profile-grid">'+
-          '<div><span>Рейтинг</span><b>'+c.rating+'/100</b></div>'+
-          '<div><span>Выплат в срок</span><b>'+c.onTimePayments+'</b></div>'+
-          '<div><span>Серия</span><b>'+c.streak+'</b></div>'+
-          '<div><span>Просрочек</span><b>'+c.latePayments+'</b></div>'+
-        '</div>'+
-        '<p>'+nextText+'</p>'+
-      '</section>'+
-      '<section class="bank-home-limit-v23">'+
-        '<div><small>ТВОЙ ЛИМИТ</small><h3>'+bm(top.amount)+'</h3><p>Новый кредит можно оформить через 48 игровых часов после полного погашения предыдущего.</p></div>'+
-        '<button onclick="bankCredits()">Суммы</button>'+
-      '</section>'+
+      quickActions(cr)+
       '<section class="bank-home-rules"><div><b>10%</b><span>ставка</span></div><div><b>7 дней</b><span>срок</span></div><div><b>+1%</b><span>каждый день просрочки</span></div></section>'+
       recent+
     '</div>');
@@ -1826,13 +1806,13 @@ if(typeof window.autoBankHome==='function'){
 }
 </script>
 
-<script src="ui.js?v=20261126-1"></script>
+<script src="ui.js?v=20261201-1"></script>
 <script src="plates.js?v=20261126-3"></script>
-<script src="garage-system.js?v=20261010-4"></script>
-<script src="world-system.js?v=20261007-6"></script>
+<script src="garage-system.js?v=20261201-1"></script>
+<script src="world-system.js?v=20261201-1"></script>
 <script src="negotiations-system.js?v=20261129-1"></script>
-<script src="economy-system.js?v=20261129-1"></script>
-<script src="gameplay-flow.js?v=20261102-1"></script>
+<script src="economy-system.js?v=20261201-1"></script>
+<script src="gameplay-flow.js?v=20261201-1"></script>
 <script src="game-account.js?v=20261128-1"></script>
 <script src="community.js?v=20261126-1"></script>
 <script src="store.js?v=20261122-5"></script>

@@ -16,12 +16,12 @@
     {name:'Империя AutoFlip',slots:7,reward:'+1 место и Легендарный кейс'}
   ];
   var UPGRADES={
-    1:{rep:20,cost:15000,work:'Выкинуть хлам из гаража',tasks:[['sales',5,'Продать 5 автомобилей'],['trades',2,'Обменять 2 автомобиля'],['loans',1,'Полностью погасить кредит'],['renovation',1,'Выкинуть хлам из гаража'],['coinflip5000',1,'Сделать ставку от 5 000 ₽ в Coinflip']]},
-    2:{rep:35,cost:35000,work:'Покрасить стены и провести свет',tasks:[['sales',8,'Всего продать 8 автомобилей'],['trades',3,'Всего провести 3 обмена'],['loans',1,'Иметь погашенный кредит'],['renovation',2,'Обновить стены и освещение'],['coinflip5000',2,'Сделать 2 ставки от 5 000 ₽']]},
-    3:{rep:50,cost:60000,work:'Установить новые ворота',tasks:[['sales',12,'Всего продать 12 автомобилей'],['trades',5,'Всего провести 5 обменов'],['loans',2,'Погасить 2 кредита'],['renovation',3,'Установить новые ворота'],['coinflip5000',4,'Сделать 4 крупные ставки']]},
-    4:{rep:70,cost:100000,work:'Смонтировать подъёмник',tasks:[['sales',18,'Всего продать 18 автомобилей'],['trades',7,'Всего провести 7 обменов'],['loans',2,'Погасить 2 кредита'],['renovation',4,'Смонтировать подъёмник'],['coinflip5000',6,'Сделать 6 крупных ставок']]},
+    1:{rep:20,cost:15000,work:'Выкинуть хлам из гаража',tasks:[['sales',5,'Продать 5 автомобилей'],['trades',2,'Обменять 2 автомобиля'],['loans',1,'Полностью погасить кредит'],['renovation',1,'Выкинуть хлам из гаража'],['inspections',1,'Провести диагностику автомобиля']]},
+    2:{rep:35,cost:35000,work:'Покрасить стены и провести свет',tasks:[['sales',8,'Всего продать 8 автомобилей'],['trades',3,'Всего провести 3 обмена'],['loans',1,'Иметь погашенный кредит'],['renovation',2,'Обновить стены и освещение'],['inspections',2,'Провести 2 диагностики автомобилей']]},
+    3:{rep:50,cost:60000,work:'Установить новые ворота',tasks:[['sales',12,'Всего продать 12 автомобилей'],['trades',5,'Всего провести 5 обменов'],['loans',2,'Погасить 2 кредита'],['renovation',3,'Установить новые ворота'],['inspections',4,'Провести 4 диагностики автомобилей']]},
+    4:{rep:70,cost:100000,work:'Смонтировать подъёмник',tasks:[['sales',18,'Всего продать 18 автомобилей'],['trades',7,'Всего провести 7 обменов'],['loans',2,'Погасить 2 кредита'],['renovation',4,'Смонтировать подъёмник'],['inspections',6,'Провести 6 диагностик автомобилей']]},
     5:{rep:85,cost:150000,work:'Оборудовать клиентскую зону',tasks:[['sales',25,'Всего продать 25 автомобилей'],['trades',9,'Всего провести 9 обменов'],['serviceBuilt',1,'Построить автосервис'],['serviceJobs',3,'Выполнить 3 заказа сервиса'],['renovation',5,'Оборудовать клиентскую зону']]},
-    6:{rep:105,cost:220000,work:'Расширить ремонтную зону',tasks:[['sales',33,'Всего продать 33 автомобиля'],['trades',11,'Всего провести 11 обменов'],['serviceJobs',8,'Выполнить 8 заказов сервиса'],['coinflip5000',10,'Сделать 10 крупных ставок'],['renovation',6,'Расширить ремонтную зону']]},
+    6:{rep:105,cost:220000,work:'Расширить ремонтную зону',tasks:[['sales',33,'Всего продать 33 автомобиля'],['trades',11,'Всего провести 11 обменов'],['serviceJobs',8,'Выполнить 8 заказов сервиса'],['inspections',10,'Провести 10 диагностик автомобилей'],['renovation',6,'Расширить ремонтную зону']]},
     7:{rep:125,cost:300000,work:'Оборудовать пост диагностики',tasks:[['sales',43,'Всего продать 43 автомобиля'],['trades',14,'Всего провести 14 обменов'],['serviceJobs',15,'Выполнить 15 заказов сервиса'],['loans',3,'Погасить 3 кредита'],['renovation',7,'Оборудовать пост диагностики']]},
     8:{rep:150,cost:450000,work:'Открыть шоурум',tasks:[['sales',55,'Всего продать 55 автомобилей'],['trades',17,'Всего провести 17 обменов'],['serviceJobs',22,'Выполнить 22 заказа сервиса'],['loans',4,'Погасить 4 кредита'],['renovation',8,'Открыть шоурум']]},
     9:{rep:180,cost:700000,work:'Построить флагманский центр',tasks:[['sales',70,'Всего продать 70 автомобилей'],['trades',20,'Всего провести 20 обменов'],['serviceJobs',30,'Выполнить 30 заказов сервиса'],['loans',5,'Погасить 5 кредитов'],['renovation',9,'Построить флагманский центр']]}
@@ -49,7 +49,10 @@
     g.version=2;
     g.level=clamp(g.level||state.garageLevel||1,1,10);
     if(!g.stats||typeof g.stats!=='object')g.stats={};
-    ['sales','trades','loans','coinflip5000','serviceJobs'].forEach(function(k){g.stats[k]=Math.max(0,Number(g.stats[k]||0));});
+    ['sales','trades','loans','inspections','serviceJobs'].forEach(function(k){g.stats[k]=Math.max(0,Number(g.stats[k]||0));});
+    // Coinflip was removed from the game. Preserve any progress earned before
+    // that change by counting it towards the replacement inspection task.
+    if(!g.coinflipProgressMigrated){g.stats.inspections=Math.max(g.stats.inspections,Math.max(0,Number(g.stats.coinflip5000||0)));g.coinflipProgressMigrated=true;}
     if(!g.renovations||typeof g.renovations!=='object')g.renovations={};
     if(!Array.isArray(g.eventKeys))g.eventKeys=[];
     if(!Array.isArray(g.serviceRequests))g.serviceRequests=[];
@@ -129,16 +132,10 @@
     if(window.payLoan===original)window.payLoan=wrapped;
   })();
 
-  (function wrapCoinflip(){
-    var original=window.playCoinflip;if(typeof original!=='function'||original.__garageProgress)return;
-    var wrapped=function(){
-      var input=document.getElementById('coinBet'),bet=Math.floor(Number(input&&input.value||0)),valid=bet>=5000&&bet<=Number(state.money||0);
-      var result=original.apply(this,arguments);
-      if(valid)remember('coinflip:'+Date.now()+':'+bet,function(g){g.stats.coinflip5000++;});
-      return result;
-    };
-    wrapped.__garageProgress=true;window.playCoinflip=wrapped;
-  })();
+  window.AUTOFLIP_GARAGE_PROGRESS=function(stat,eventKey){
+    if(['sales','trades','loans','inspections','serviceJobs'].indexOf(stat)<0)return false;
+    return remember(eventKey||stat+':'+Date.now(),function(g){g.stats[stat]++;});
+  };
 
   function scene(level){
     var cars=(Array.isArray(state.cars)?state.cars:[]).slice(0,3).map(function(c,i){return '<span class="garage-scene-car car-'+i+'">'+(i===0?'◆':'◇')+'</span>';}).join('');
