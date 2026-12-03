@@ -5,13 +5,18 @@ const path=require('node:path');
 const vm=require('node:vm');
 const source=fs.readFileSync(path.join(__dirname,'../plates.js'),'utf8');
 const worldSource=fs.readFileSync(path.join(__dirname,'../world-data.js'),'utf8');
-function game(saved,animate=false){
-  let html='',savedState,scheduled,delays=[];const openings=new Map();
+function game(saved,animate=false,portalMode=false){
+  let html='',savedState,scheduled,delays=[],phone=null;const openings=new Map();
   const c={state:saved||{money:1000000,garageLevel:1},window:null,Math:Object.create(Math),Date,render:v=>html=v,head:t=>'<h1>'+t+'</h1>',money:n=>Number(n).toLocaleString('ru-RU')+' ₽',persist:()=>{savedState=JSON.parse(JSON.stringify(c.state));},alert:()=>{},pushPhoneNotification:()=>{},AUTOFLIP_CLOUD_CLIENT_ID:'device-plates-test',AUTOFLIP_CLOUD_FLUSH:async()=>true,location:{reload:()=>{}}};
+  if(portalMode){
+    phone={children:[],appendChild:function(node){node.parentNode=this;this.children.push(node);},removeChild:function(node){this.children=this.children.filter(function(x){return x!==node;});node.parentNode=null;}};
+    c.document={querySelector:function(selector){return selector==='.phone'?phone:null;},getElementById:function(id){return id==='plate-sale-portal'?phone.children.find(function(x){return x.id===id;})||null:null;},createElement:function(){return {id:'',innerHTML:'',parentNode:null};}};
+    c.setTimeout=function(fn){fn();return 1;};
+  }
   if(animate){c.setTimeout=(fn,ms)=>{scheduled=fn;delays.push(ms);return 1;};c.clearTimeout=()=>{scheduled=null;};}
   c.Math.random=Math.random;c.window=c;vm.createContext(c);vm.runInContext(worldSource,c);vm.runInContext(source,c);
   c.fetch=async function(url,options){const body=JSON.parse(options.body);if(body.phase==='commit'){const saved=openings.get(body.openingId);return{ok:true,json:async()=>({...saved,ok:true,committed:true})};}const box=c.plateSystem.cases.find(x=>x.id===body.caseId),rarity=c.plateSystem.rollPlateRarity(box.weights,.01),plate=c.plateSystem.makePlate(rarity);plate.id='plate-'+body.openingId;plate.openingId=body.openingId;plate.premium=false;plate.tradable=true;const result={openingId:body.openingId,caseId:body.caseId,price:body.rewardKey?0:box.price,plate:plate,committed:false};openings.set(body.openingId,result);return{ok:true,json:async()=>({ok:true,...result})};};
-  return {c,html:()=>html,saved:()=>savedState,delays:()=>delays.slice(),runTimer:()=>scheduled&&scheduled()};
+  return {c,html:()=>html,saved:()=>savedState,delays:()=>delays.slice(),runTimer:()=>scheduled&&scheduled(),phone:phone};
 }
 test('all case probability tables total 100%',()=>{
   const g=game();for(const box of g.c.plateSystem.cases){const total=box.weights.reduce((s,x)=>s+x[1],0);assert.equal(total,100,box.id);}
@@ -104,4 +109,11 @@ test('region album counts distinct codes and recalculates completed cities after
   g.c.sellPlate('0');g.c.sellPlate('1');g.c.setPlateTab('album');
   assert.match(g.html(),/Коды в коллекции · 0 \//);
   assert.match(g.html(),/Города в сборе · 0 \/ 20/);
+});
+test('mobile sale confirmation mounts outside the scrollable app',()=>{
+  const g=game({money:0,garageLevel:1,plates:{items:[{id:'one',number:'А111МР',region:{code:'77',city:'Москва',country:'Россия'},rarity:'secret',value:500000}],nextId:2}},false,true);
+  g.c.plates();g.c.setPlateTab('collection');g.c.confirmPlateSale('one');
+  const portal=g.phone.children.find(function(item){return item.id==='plate-sale-portal';});
+  assert.ok(portal);assert.match(portal.innerHTML,/ПРОДАЖА НОМЕРА/);assert.doesNotMatch(g.html(),/ПРОДАЖА НОМЕРА/);
+  g.c.cancelPlateSale();assert.equal(g.phone.children.length,0);
 });

@@ -169,7 +169,20 @@
   function renderPlates(){
     const collection=ensure(),items=collection.items,total=items.reduce(function(sum,p){return sum+Number(p.value||0);},0),title=typeof head==='function'?head('Номера'):'';
     const toast=notice?'<div class="plate-toast">✓ '+escape(notice)+'</div>':'';notice='';
-    render('<div class="app plates-app">'+title+dashboard(items,total)+tabs(items)+'<main class="plate-content">'+(activeTab==='album'?albumView(items):activeTab==='collection'?collectionView(items):casesView())+'</main>'+toast+saleSheet(items)+'</div>');
+    const portalRoot=typeof document==='undefined'?null:(document.querySelector('.phone')||document.getElementById('screen')||document.body);
+    const previousPortal=portalRoot&&document.getElementById('plate-sale-portal');
+    if(previousPortal&&previousPortal.parentNode)previousPortal.parentNode.removeChild(previousPortal);
+    const saleMarkup=saleSheet(items);
+    render('<div class="app plates-app">'+title+dashboard(items,total)+tabs(items)+'<main class="plate-content">'+(activeTab==='album'?albumView(items):activeTab==='collection'?collectionView(items):casesView())+'</main>'+toast+(portalRoot?'':saleMarkup)+'</div>');
+    if(portalRoot&&saleMarkup){
+      const mountSalePortal=function(){
+        if(!opening||opening.type!=='sale')return;
+        const old=document.getElementById('plate-sale-portal');
+        if(old&&old.parentNode)old.parentNode.removeChild(old);
+        const portal=document.createElement('div');portal.id='plate-sale-portal';portal.innerHTML=saleMarkup;portalRoot.appendChild(portal);
+      };
+      if(typeof setTimeout==='function')setTimeout(mountSalePortal,130);else mountSalePortal();
+    }
   }
   function openingScreen(c,p,phase){
     const reveal=phase==='reveal',rolling=phase==='rolling';

@@ -75,3 +75,5 @@
 #screen .plates-app .plate-selectors {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 #screen .plates-app .plate-selectors label {display:grid;gap:5px;min-width:0}
 #screen .plates-app .plate-selectors select {box-sizing:border-box;width:100%;min-width:0;max-width:100%;font-size:14px;padding:8px;min-height:44px}
+
+.phone>#plate-sale-portal{position:absolute;inset:9px;z-index:90;border-radius:30px;overflow:hidden;pointer-events:auto}#plate-sale-portal .plate-sheet-backdrop{position:absolute;inset:0;z-index:1}
