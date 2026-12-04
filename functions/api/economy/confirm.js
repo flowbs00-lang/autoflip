@@ -132,7 +132,9 @@ function validatePlateSale(state, transaction) {
   const plate = Array.isArray(state.plates?.items)
     ? state.plates.items.find((item) => item?.id === transaction.payload.sourceId)
     : null;
-  if (!plate || plate.tradable === false || plate.premium === true) throw new RequestError("plate_not_tradable", 409);
+  // `premium` describes where the plate came from, not whether it can be sold.
+  // Some paid custom plates are premium and explicitly tradable.
+  if (!plate || plate.tradable === false) throw new RequestError("plate_not_tradable", 409);
   if (Math.round(Number(plate.value || 0)) !== transaction.amount) throw new RequestError("invalid_transaction_amount", 409);
   if (cleanText(plate.number, 100) !== transaction.payload.car) throw new RequestError("invalid_transaction_source", 409);
 }

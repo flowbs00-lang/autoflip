@@ -106,7 +106,9 @@
   var rawSellPlate=window.sellPlate;
   if(typeof rawSellPlate==='function')window.sellPlate=async function(plateId){
     var items=state.plates&&state.plates.items||[],plate=items.find(function(x){return x&&x.id===plateId;});
-    if(!plate||plate.tradable===false||plate.premium===true)return rawSellPlate(plateId);
+    // Paid/custom plates may be marked as premium while still being explicitly
+    // tradable. Only the tradable flag decides whether resale is allowed.
+    if(!plate||plate.tradable===false)return rawSellPlate(plateId);
     var button=typeof document!=='undefined'?document.querySelector('.plate-sheet .action.green'):null;
     if(button){button.disabled=true;button.textContent='Продаём…';}
     var amount=Math.round(Number(plate.value||0)),id='plate:sale:'+plateId,payload={sourceId:plateId,car:plate.number,city:plate.region&&plate.region.city||state.city};
